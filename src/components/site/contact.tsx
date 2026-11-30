@@ -3,6 +3,7 @@ import { useId, useRef, useState, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
+import { HONEYPOT, readForm, submitEnquiry } from "./enquiry";
 import { useExperience } from "./experience";
 import { Magnetic, RollText, SectionLabel } from "./primitives";
 import { contactDetails } from "./service-links";
@@ -232,6 +233,9 @@ export function Contact() {
   const { scrollTo } = useExperience();
   const [sent, setSent] = useState<{ name: string; email: string } | null>(null);
   const [errors, setErrors] = useState<Errors>({});
+  const [sending, setSending] = useState(false);
+  // Set once the enquiry has been handed to WhatsApp (`failed`: email didn't go).
+  const [handoff, setHandoff] = useState<{ link: string; failed: boolean } | null>(null);
   const rootRef = useRef<HTMLElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -253,6 +257,7 @@ export function Contact() {
   const reset = () => {
     setSent(null);
     setErrors({});
+    setHandoff(null);
   };
 
   return (
@@ -366,9 +371,11 @@ export function Contact() {
                     });
                   }
                 }}
-                onSubmit={(event) => {
+                onSubmit={async (event) => {
                   event.preventDefault();
-                  const form = new FormData(event.currentTarget);
+                  if (sending) return;
+                  const formElement = event.currentTarget;
+                  const form = new FormData(formElement);
                   const found = validate(form);
                   setErrors(found);
                   const first = Object.keys(found)[0];
@@ -378,11 +385,16 @@ export function Contact() {
                       ?.focus({ preventScroll: false });
                     return;
                   }
-                  // Not wired to a backend yet: the enquiry is checked, then confirmed.
-                  setSent({
-                    name: String(form.get("name") ?? "").trim(),
-                    email: String(form.get("email") ?? "").trim(),
-                  });
+                  const fields = readForm(formElement);
+                  setSending(true);
+                  setHandoff(null);
+                  const outcome = await submitEnquiry("Contact page", fields);
+                  setSending(false);
+                  if (outcome.status === "whatsapp") {
+                    setHandoff({ link: outcome.link, failed: outcome.failed });
+                    return;
+                  }
+                  setSent({ name: fields["name"] ?? "", email: fields["email"] ?? "" });
                 }}
                 className="flex flex-col gap-10"
               >
@@ -426,6 +438,49 @@ export function Contact() {
                   <ServicesField error={errors.services} />
                 </div>
 
+                {/* People never see this field; bots fill it in. */}
+                <input
+                  type="text"
+                  name={HONEYPOT}
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  className="absolute -left-[9999px] size-px opacity-0"
+                />
+
+                {handoff && (
+                  <div
+                    role="alert"
+                    className="flex flex-col gap-4 rounded-2xl border border-whatsapp/40 bg-whatsapp/10 p-5 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <p className="text-[15px] leading-relaxed text-ink">
+                      {handoff.failed ? (
+                        <>
+                          <span className="font-semibold">Our form is busy right now.</span> Tap the
+                          button to send the same enquiry on WhatsApp. It’s already typed in for
+                          you.
+                        </>
+                      ) : (
+                        <>
+                          <span className="font-semibold">
+                            One last step: press send in WhatsApp.
+                          </span>{" "}
+                          Your enquiry is already typed in. If WhatsApp didn’t open, tap the button.
+                        </>
+                      )}
+                    </p>
+                    <a
+                      href={handoff.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-12 shrink-0 items-center gap-2 rounded-full bg-whatsapp px-5 text-sm font-semibold text-white transition-transform hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+                    >
+                      <MessageCircle aria-hidden="true" className="size-4" />
+                      Send on WhatsApp
+                    </a>
+                  </div>
+                )}
+
                 <div className="flex flex-col gap-5 border-t border-ink/10 pt-8 sm:flex-row sm:items-center sm:justify-between">
                   <p className="max-w-sm text-sm leading-relaxed text-ink/55">
                     We only use these details to reply to your enquiry. No spam, ever.
@@ -433,9 +488,11 @@ export function Contact() {
                   <Magnetic>
                     <button
                       type="submit"
-                      className="group inline-flex h-14 shrink-0 items-center gap-4 rounded-full bg-accent pl-7 pr-2 text-base font-semibold text-ink shadow-[0_14px_34px_-14px_var(--accent)] transition-colors hover:bg-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-white"
+                      disabled={sending}
+                      aria-busy={sending}
+                      className="group inline-flex h-14 shrink-0 items-center gap-4 rounded-full bg-accent pl-7 pr-2 text-base font-semibold text-ink shadow-[0_14px_34px_-14px_var(--accent)] transition-colors hover:bg-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:cursor-wait disabled:opacity-70"
                     >
-                      <RollText>Send enquiry</RollText>
+                      <RollText>{sending ? "Sending…" : "Send"}</RollText>
                       <span className="grid size-10 place-items-center rounded-full bg-ink text-accent transition-transform duration-500 group-hover:rotate-45">
                         <ArrowUpRight aria-hidden="true" className="size-5" />
                       </span>

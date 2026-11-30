@@ -131,6 +131,17 @@ export const reelIndustries: ReelIndustry[] = [
     ],
   },
   {
+    // Makeup artists' bridal films, uploaded to the R2 folder "makeup".
+    id: "beauty",
+    label: "Beauty Brands",
+    reels: inFolder("makeup", [
+      { slug: "yashika-goyal-bridal-look", title: "Yashika Goyal Makeup — Bridal look" },
+      { slug: "pooja-vimshi-bridal", title: "MUA Pooja Vimshi — Bridal portrait" },
+      { slug: "pooja-vimshi-pastel-look", title: "MUA Pooja Vimshi — Pastel lehenga look" },
+      { slug: "yashika-goyal-bridal-makeover", title: "Yashika Goyal Makeup — The makeover" },
+    ]),
+  },
+  {
     // Matches the R2 folder name, which is spelled "documentry".
     id: "documentry",
     label: "Documentary",
@@ -197,7 +208,6 @@ export const reelIndustries: ReelIndustry[] = [
   // Coming soon: add each one's reels as its R2 folder (named after `id`) is uploaded.
   { id: "clothing", label: "Clothing", reels: [] },
   { id: "fmcg", label: "FMCG", reels: [] },
-  { id: "beauty", label: "Beauty Brands", reels: [] },
 ];
 
 /**

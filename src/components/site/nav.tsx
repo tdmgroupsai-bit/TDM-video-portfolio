@@ -177,17 +177,13 @@ export function Nav() {
             </nav>
 
             <div className="flex items-center gap-2">
-              <a
-                href={hrefFor("contact")}
-                onClick={(event) => {
-                  event.preventDefault();
-                  go("contact");
-                }}
+              <Link
+                to="/media-house"
                 className="group hidden min-h-11 items-center gap-2 rounded-full bg-hero-ink px-[22px] font-ui text-[15px] font-semibold text-white transition-colors hover:bg-hero-teal sm:inline-flex"
               >
-                <RollText>Start a project</RollText>
+                <RollText>MediaHouse</RollText>
                 <ArrowUpRight className="size-4 transition-transform duration-500 group-hover:rotate-45" />
-              </a>
+              </Link>
               <button
                 type="button"
                 onClick={() => setMenuOpen((open) => !open)}

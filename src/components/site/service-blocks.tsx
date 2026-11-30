@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 
 import { companyStats, formatStat } from "./company-stats";
 import { problemSolutions } from "./content";
+import { HONEYPOT, readForm, submitEnquiry } from "./enquiry";
 import { Reveal } from "./primitives";
 import {
   contactDetails,
@@ -280,6 +281,9 @@ export function ServiceContact({
   steps?: string[];
 }) {
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  // Set once the enquiry has been handed to WhatsApp (`failed`: email didn't go).
+  const [handoff, setHandoff] = useState<{ link: string; failed: boolean } | null>(null);
   const { whatsapp, phone, email } = contactDetails;
   const direct = [
     whatsapp && {
@@ -351,9 +355,17 @@ export function ServiceContact({
             </div>
 
             <form
-              onSubmit={(event) => {
+              onSubmit={async (event) => {
                 event.preventDefault();
-                setSent(true);
+                if (sending || sent) return;
+                const fields = readForm(event.currentTarget);
+                const source = `${service} page`;
+                setSending(true);
+                setHandoff(null);
+                const outcome = await submitEnquiry(source, fields);
+                setSending(false);
+                if (outcome.status === "sent") setSent(true);
+                else setHandoff({ link: outcome.link, failed: outcome.failed });
               }}
               className="grid content-start gap-x-8 gap-y-6 md:grid-cols-2"
             >
@@ -369,12 +381,58 @@ export function ServiceContact({
                 multiline
                 className="md:col-span-2"
               />
+              {/* People never see this field; bots fill it in. */}
+              <input
+                type="text"
+                name={HONEYPOT}
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                className="absolute -left-[9999px] size-px opacity-0"
+              />
+              {handoff && (
+                <div
+                  role="alert"
+                  className="flex flex-col gap-4 rounded-2xl border border-whatsapp/40 bg-whatsapp/15 p-5 sm:flex-row sm:items-center sm:justify-between md:col-span-2"
+                >
+                  <p className="text-[15px] leading-relaxed text-ivory">
+                    {handoff.failed ? (
+                      <>
+                        <span className="font-semibold">Our form is busy right now.</span> Tap the
+                        button to send the same enquiry on WhatsApp. It’s already typed in for you.
+                      </>
+                    ) : (
+                      <>
+                        <span className="font-semibold">
+                          One last step: press send in WhatsApp.
+                        </span>{" "}
+                        Your enquiry is already typed in. If WhatsApp didn’t open, tap the button.
+                      </>
+                    )}
+                  </p>
+                  <a
+                    href={handoff.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-12 shrink-0 items-center gap-2 rounded-full bg-whatsapp px-5 text-sm font-semibold text-white transition-transform hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory"
+                  >
+                    <MessageCircle aria-hidden="true" className="size-4" />
+                    Send on WhatsApp
+                  </a>
+                </div>
+              )}
               <div className="mt-4 md:col-span-2">
                 <button
                   type="submit"
-                  className="group inline-flex h-14 items-center gap-4 rounded-full bg-accent pl-7 pr-2 text-base font-semibold text-ink transition-colors hover:bg-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory"
+                  disabled={sending}
+                  aria-busy={sending}
+                  className="group inline-flex h-14 items-center gap-4 rounded-full bg-accent pl-7 pr-2 text-base font-semibold text-ink transition-colors hover:bg-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory disabled:cursor-wait disabled:opacity-70"
                 >
-                  {sent ? "Enquiry received — we’ll be in touch" : `Talk to us about ${service}`}
+                  {sent
+                    ? "Enquiry received — we’ll be in touch"
+                    : sending
+                      ? "Sending…"
+                      : `Talk to us about ${service}`}
                   <span className="grid size-10 place-items-center rounded-full bg-ink text-accent transition-transform duration-500 group-hover:rotate-45">
                     {sent ? <Check className="size-5" /> : <ArrowUpRight className="size-5" />}
                   </span>
