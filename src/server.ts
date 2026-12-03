@@ -44,8 +44,36 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
+const WWW_HOST = "www.tdmgroups.com";
+const CANONICAL_ORIGIN = "https://tdmgroups.com";
+
+/**
+ * One URL per page for search engines: www.tdmgroups.com moves permanently to
+ * tdmgroups.com, and "/page/" to "/page" (the router's own redirect for that
+ * is a temporary 307). Only those two cases; everything else passes through.
+ */
+function canonicalRedirect(request: Request): Response | null {
+  const url = new URL(request.url);
+  const path =
+    url.pathname.length > 1 && url.pathname.endsWith("/")
+      ? url.pathname.replace(/\/+$/, "") || "/"
+      : url.pathname;
+  if (url.hostname === WWW_HOST) {
+    return Response.redirect(`${CANONICAL_ORIGIN}${path}${url.search}`, 301);
+  }
+  if (path !== url.pathname) {
+    // One leading slash only: "//other.site/" must not become a redirect to
+    // //other.site, which browsers read as another host.
+    const location = `/${path.replace(/^\/+/, "")}${url.search}`;
+    return new Response(null, { status: 308, headers: { location } });
+  }
+  return null;
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
+    const redirect = canonicalRedirect(request);
+    if (redirect) return redirect;
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);

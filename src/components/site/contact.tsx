@@ -195,19 +195,21 @@ function Confirmation({
   name,
   email,
   onReset,
+  headingAs: Heading,
 }: {
   name: string;
   email: string;
   onReset: () => void;
+  headingAs: "h2" | "h3";
 }) {
   return (
     <div role="status" className="flex flex-col items-start gap-5 py-6 md:py-10">
       <span className="grid size-14 place-items-center rounded-full bg-deep-teal text-white">
         <Check aria-hidden="true" className="size-7" strokeWidth={2.6} />
       </span>
-      <h3 className="font-display text-3xl font-bold leading-tight text-ink md:text-4xl">
+      <Heading className="font-display text-3xl font-bold leading-tight text-ink md:text-4xl">
         Thank you{name ? `, ${name.split(" ")[0]}` : ""}. Your enquiry is in.
-      </h3>
+      </Heading>
       <p className="max-w-lg text-lg leading-relaxed text-ink/70">
         Our team will review your brief and get back to you
         {email ? (
@@ -229,7 +231,13 @@ function Confirmation({
   );
 }
 
-export function Contact() {
+/**
+ * `titleAs="h1"` when the section is the page itself (/contact), so that page
+ * has its one main heading; on the home page it stays a section heading.
+ */
+export function Contact({ titleAs: Title = "h2" }: { titleAs?: "h1" | "h2" } = {}) {
+  // Headings inside the section sit one level below its title.
+  const Subheading = Title === "h1" ? "h2" : "h3";
   const { scrollTo } = useExperience();
   const [sent, setSent] = useState<{ name: string; email: string } | null>(null);
   const [errors, setErrors] = useState<Errors>({});
@@ -269,14 +277,14 @@ export function Contact() {
       <div className="relative mx-auto max-w-[1500px]">
         <div className="flex flex-col items-center text-center">
           <SectionLabel>Start a project</SectionLabel>
-          <h2
+          <Title
             data-contact-title
             data-split
             className="text-teal-gradient mt-8 text-[13vw] uppercase leading-[0.88] md:text-[8.5vw]"
             style={{ fontStretch: "118%" }}
           >
             Need better results?
-          </h2>
+          </Title>
           <p
             data-fade
             className="font-display font-bold text-[15vw] leading-[0.9] text-glow md:text-[9vw]"
@@ -354,7 +362,12 @@ export function Contact() {
             className="rounded-[28px] border border-ink/10 bg-white/85 p-5 shadow-[0_30px_80px_-30px_rgba(15,42,44,0.25)] backdrop-blur-md sm:p-8 md:p-10"
           >
             {sent ? (
-              <Confirmation name={sent.name} email={sent.email} onReset={reset} />
+              <Confirmation
+                name={sent.name}
+                email={sent.email}
+                onReset={reset}
+                headingAs={Subheading}
+              />
             ) : (
               <form
                 ref={formRef}
@@ -399,9 +412,9 @@ export function Contact() {
                 className="flex flex-col gap-10"
               >
                 <div className="flex flex-col gap-2 border-b border-ink/10 pb-6">
-                  <h3 className="font-display text-2xl font-bold text-ink md:text-3xl">
+                  <Subheading className="font-display text-2xl font-bold text-ink md:text-3xl">
                     Project enquiry
-                  </h3>
+                  </Subheading>
                   <p className="text-[15px] text-ink/60">Takes under a minute.</p>
                 </div>
 
