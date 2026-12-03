@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { SiteShell } from "@/components/site/site-shell";
 import { MediaHousePage } from "@/components/site/work-pages";
+import { seoHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/media-house")({
   // ?tab=<industry> opens the reels on that industry (e.g. from the home ring),
@@ -10,24 +11,7 @@ export const Route = createFileRoute("/media-house")({
     ...(typeof search["tab"] === "string" ? { tab: search["tab"] } : {}),
     ...(typeof search["kind"] === "string" ? { kind: search["kind"] } : {}),
   }),
-  head: () => ({
-    meta: [
-      { title: "MediaHouse — Brand & Digital Creative — TDM Groups" },
-      {
-        name: "description",
-        content:
-          "TDM Groups' in-house creative studio: brand identity, ad reels, social media content and ad creatives built to stand out and perform.",
-      },
-      { property: "og:title", content: "MediaHouse — Brand & Digital Creative — TDM Groups" },
-      {
-        property: "og:description",
-        content:
-          "TDM Groups' in-house creative studio: brand identity, ad reels, social media content and ad creatives built to stand out and perform.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: () => seoHead("/media-house"),
   component: MediaHouse,
 });
 
