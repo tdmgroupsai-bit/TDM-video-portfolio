@@ -403,6 +403,52 @@ check(
   "/media-house?tab=… canonical should drop the query string",
 );
 
+// URLs this site never had, which Search Console still reports in the millions
+// (see docs/seo/GSC-ROOT-CAUSE-REPORT.md). Each must answer 404 in one hop: a
+// redirect first doubles the crawling and files them under "Page with
+// redirect". These paths are only examples of patterns, never real routes.
+for (const path of [
+  "/prize/287045517",
+  "/prize/33056274/",
+  "/prize/300520072//",
+  "/jp/products/130613577",
+  "/jp/products/237936880%20class=",
+  "/ajax/productdeliverycalendar/?sku=58521068&offset=",
+  "/hiroshi.php?jp/products/7487213",
+  "/wp-login.php",
+  "/category/news/",
+]) {
+  const legacy = await get(path, { redirect: "manual" });
+  check(
+    legacy.status === 404,
+    `${path} should answer 404 directly, without a redirect (got ${legacy.status}${
+      legacy.location ? ` -> ${legacy.location}` : ""
+    })`,
+  );
+}
+
+// Legacy query-string URLs land on a real page, so they must point back to it
+// rather than stand as duplicates of their own.
+for (const path of ["/?products/688035", "/?sc_e=j_as_cl_ft_n", "/?utm_source=newsletter"]) {
+  const legacyQuery = await get(path);
+  check(legacyQuery.status === 200, `${path} should still serve the home page`);
+  check(
+    tags(headOf(legacyQuery.body), "link").find((l) => l.rel === "canonical")?.href ===
+      `${SITE_URL}/`,
+    `${path} should keep the canonical pointing at ${SITE_URL}/`,
+  );
+}
+
+// Real pages must keep their one-hop slash redirect.
+for (const path of ["/services/", "/contact/"]) {
+  const realSlash = await get(path, { redirect: "manual" });
+  check(
+    [301, 308].includes(realSlash.status) &&
+      realSlash.location?.replace(base, "") === path.replace(/\/$/, ""),
+    `${path} should permanently redirect to ${path.replace(/\/$/, "")} (got ${realSlash.status} ${realSlash.location})`,
+  );
+}
+
 for (const message of warnings) console.log(`  warn  ${message}`);
 for (const message of failures) console.log(`  FAIL  ${message}`);
 console.log(

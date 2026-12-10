@@ -163,6 +163,13 @@ export const seoPages = [
 
 export type IndexablePath = (typeof seoPages)[number]["path"];
 
+/**
+ * Every real page path, for code that must tell a route from a path we never
+ * had. `src/server.ts` uses it so that only a real page redirects "/page/" to
+ * "/page": anything else goes straight to its 404 instead of a redirect first.
+ */
+export const indexablePaths: readonly string[] = seoPages.map((page) => page.path);
+
 /** The canonical, absolute URL of a path on the production site. */
 export const canonicalUrl = (path: string) =>
   path === "/" ? `${SITE_URL}/` : `${SITE_URL}${path}`;
