@@ -4,6 +4,8 @@ import { Contact } from "@/components/site/contact";
 import { FlockBand } from "@/components/site/flock-band";
 import { Hero } from "@/components/site/hero";
 import { HowWeWork } from "@/components/site/how-we-work";
+import { Faq } from "@/components/site/faq";
+import { faqs } from "@/components/site/faq-content";
 import { FormatsRing } from "@/components/site/formats-ring";
 import { Expertise, Services } from "@/components/site/services";
 import { SiteShell } from "@/components/site/site-shell";
@@ -27,6 +29,20 @@ export const Route = createFileRoute("/")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: faqs.map((faq) => ({
+            "@type": "Question",
+            name: faq.question,
+            acceptedAnswer: { "@type": "Answer", text: faq.answer },
+          })),
+        }),
+      },
+    ],
   }),
   component: Index,
 });
@@ -40,6 +56,7 @@ function Index() {
       <FormatsRing />
       <Expertise />
       <Testimonials />
+      <Faq />
       <Contact />
       <FlockBand />
     </SiteShell>

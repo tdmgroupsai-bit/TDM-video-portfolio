@@ -367,6 +367,7 @@ export const reviews: Review[] = [
     service: "Real Estate 360°",
     quote:
       "The quality of work is excellent. The team understood our brand quickly and everything they made looked premium. We have already recommended them to a few friends in business.",
+    name: "Harshit Mehta",
     role: "Founder",
     company: "HM Realty",
   },
@@ -389,7 +390,7 @@ export const reviews: Review[] = [
     service: "AI Automation",
     quote:
       "Super responsive team. Whenever we had a question or an urgent change, they sorted it out quickly. Their technical knowledge is strong and they explain things in simple words.",
-    name: "Rohan Mehta",
+    name: "Vipul Jain",
     role: "CEO",
     company: "SH Infotech",
   },
@@ -397,6 +398,7 @@ export const reviews: Review[] = [
     service: "Meta Ads",
     quote:
       "Very practical and hardworking team. No big promises, just good work done properly. Our business has grown since we started with them, and we are glad we made the decision.",
+    name: "Ankit Chawara",
     role: "Owner",
     company: "Tulsi Traders",
   },
