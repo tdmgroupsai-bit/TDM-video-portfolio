@@ -1,0 +1,13 @@
+// Cloudflare Workers Builds runs `npx wrangler preview` to deploy non-production
+// branches. That command refuses to run unless the Wrangler configuration has a
+// `previews` block, which may be empty.
+//
+// Nitro generates the real configuration during `npm run build`
+// (.output/server/wrangler.json) and merges this file into it, so everything
+// Nitro sets — worker name, main entry, ASSETS binding, compatibility date and
+// flags — stays exactly as it was. This file adds only the missing block, and
+// deliberately declares no routes, bindings, variables or cron triggers, so a
+// branch Preview gets no access to production resources.
+{
+  "previews": {}
+}

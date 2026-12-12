@@ -19,6 +19,7 @@ import { Route as CrmRouteImport } from './routes/crm'
 import { Route as ErpRouteImport } from './routes/erp'
 import { Route as MediaHouseRouteImport } from './routes/media-house'
 import { Route as ServicesRouteImport } from './routes/services'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TdmMindsetRouteImport } from './routes/tdm-mindset'
 import { Route as WebsitesRouteImport } from './routes/websites'
 
@@ -72,6 +73,11 @@ const ServicesRoute = ServicesRouteImport.update({
   path: '/services',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TdmMindsetRoute = TdmMindsetRouteImport.update({
   id: '/tdm-mindset',
   path: '/tdm-mindset',
@@ -94,6 +100,7 @@ export interface FileRoutesByFullPath {
   '/erp': typeof ErpRoute
   '/media-house': typeof MediaHouseRoute
   '/services': typeof ServicesRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tdm-mindset': typeof TdmMindsetRoute
   '/websites': typeof WebsitesRoute
 }
@@ -108,6 +115,7 @@ export interface FileRoutesByTo {
   '/erp': typeof ErpRoute
   '/media-house': typeof MediaHouseRoute
   '/services': typeof ServicesRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tdm-mindset': typeof TdmMindsetRoute
   '/websites': typeof WebsitesRoute
 }
@@ -123,6 +131,7 @@ export interface FileRoutesById {
   '/erp': typeof ErpRoute
   '/media-house': typeof MediaHouseRoute
   '/services': typeof ServicesRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tdm-mindset': typeof TdmMindsetRoute
   '/websites': typeof WebsitesRoute
 }
@@ -139,6 +148,7 @@ export interface FileRouteTypes {
     | '/erp'
     | '/media-house'
     | '/services'
+    | '/sitemap.xml'
     | '/tdm-mindset'
     | '/websites'
   fileRoutesByTo: FileRoutesByTo
@@ -153,6 +163,7 @@ export interface FileRouteTypes {
     | '/erp'
     | '/media-house'
     | '/services'
+    | '/sitemap.xml'
     | '/tdm-mindset'
     | '/websites'
   id:
@@ -167,6 +178,7 @@ export interface FileRouteTypes {
     | '/erp'
     | '/media-house'
     | '/services'
+    | '/sitemap.xml'
     | '/tdm-mindset'
     | '/websites'
   fileRoutesById: FileRoutesById
@@ -182,6 +194,7 @@ export interface RootRouteChildren {
   ErpRoute: typeof ErpRoute
   MediaHouseRoute: typeof MediaHouseRoute
   ServicesRoute: typeof ServicesRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TdmMindsetRoute: typeof TdmMindsetRoute
   WebsitesRoute: typeof WebsitesRoute
 }
@@ -258,6 +271,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServicesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tdm-mindset': {
       id: '/tdm-mindset'
       path: '/tdm-mindset'
@@ -286,6 +306,7 @@ const rootRouteChildren: RootRouteChildren = {
   ErpRoute: ErpRoute,
   MediaHouseRoute: MediaHouseRoute,
   ServicesRoute: ServicesRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   TdmMindsetRoute: TdmMindsetRoute,
   WebsitesRoute: WebsitesRoute,
 }

@@ -146,7 +146,13 @@ export function Nav() {
             >
               {/* The image file has transparent space either side of the mark,
                   so it is pulled left to line the visible logo up with the page edge. */}
-              <img src={tdmLogo} alt="TDM Groups" className="-ml-[25px] h-[46px] w-auto" />
+              <img
+                src={tdmLogo}
+                alt="TDM Groups"
+                width={1600}
+                height={584}
+                className="-ml-[25px] h-[46px] w-auto"
+              />
             </a>
 
             <nav aria-label="Primary" className="hidden items-center gap-[34px] lg:flex">

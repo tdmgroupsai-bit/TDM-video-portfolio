@@ -10,40 +10,22 @@ import { FormatsRing } from "@/components/site/formats-ring";
 import { Expertise, Services } from "@/components/site/services";
 import { SiteShell } from "@/components/site/site-shell";
 import { Testimonials } from "@/components/site/testimonials";
+import { canonicalUrl, seoHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "TDM Groups — Digital marketing & technology company" },
+  head: () =>
+    seoHead("/", [
+      // The FAQ section's questions, so search and AI answers can quote them.
       {
-        name: "description",
-        content:
-          "TDM Groups is a digital marketing and technology company: performance ads, SEO, websites, CRM, automation and AI agents that turn attention into leads, sales and growth.",
+        "@type": "FAQPage",
+        "@id": `${canonicalUrl("/")}#faq`,
+        mainEntity: faqs.map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: { "@type": "Answer", text: faq.answer },
+        })),
       },
-      { property: "og:title", content: "TDM Groups — Make attention mean something" },
-      {
-        property: "og:description",
-        content:
-          "Performance marketing, high-converting websites and smart automation for businesses that want real growth.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-    scripts: [
-      {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "FAQPage",
-          mainEntity: faqs.map((faq) => ({
-            "@type": "Question",
-            name: faq.question,
-            acceptedAnswer: { "@type": "Answer", text: faq.answer },
-          })),
-        }),
-      },
-    ],
-  }),
+    ]),
   component: Index,
 });
 
